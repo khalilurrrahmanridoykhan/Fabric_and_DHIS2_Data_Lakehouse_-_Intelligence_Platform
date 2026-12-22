@@ -1,12 +1,22 @@
 import { formatMonthLabel } from "@/lib/data/selectors";
 
-export default function ReportingHistory({ months, reported }: { months: string[]; reported: boolean[] }) {
+export default function ReportingHistory({
+  months,
+  reported,
+  headingLevel = 3,
+}: {
+  months: string[];
+  reported: boolean[];
+  /** The section's place in the page's heading outline (default 3, for a panel nested under its own h2). */
+  headingLevel?: 2 | 3;
+}) {
   const reportedCount = reported.filter(Boolean).length;
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-medium text-text-secondary">Reporting history</h3>
+        <Heading className="text-sm font-medium text-text-secondary">Reporting history</Heading>
         <span className="text-xs text-text-secondary">
           {reportedCount} of {months.length} months reported
         </span>

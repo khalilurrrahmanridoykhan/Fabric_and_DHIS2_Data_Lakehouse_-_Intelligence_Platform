@@ -60,6 +60,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
               { name: "Threshold", values: thresholdSeries, unit: "cases", color: "secondary", dashed: true },
             ]}
             markers={markers}
+            headingLevel={2}
           />
         </section>
 
@@ -72,6 +73,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
                 { name: "Positive", values: positiveSeries, unit: "cases", color: "accent" },
                 { name: "Negative", values: negativeSeries, unit: "cases", color: "series2" },
               ]}
+              headingLevel={2}
             />
           </section>
 
@@ -83,12 +85,13 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
                 { name: "1st visit", values: anc1Series, unit: "visits", color: "accent" },
                 { name: "2nd visit", values: anc2Series, unit: "visits", color: "series2" },
               ]}
+              headingLevel={2}
             />
           </section>
         </div>
 
         <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
-          <ReportingHistory months={months} reported={reportingHistory} />
+          <ReportingHistory months={months} reported={reportingHistory} headingLevel={2} />
         </section>
       </main>
     </div>

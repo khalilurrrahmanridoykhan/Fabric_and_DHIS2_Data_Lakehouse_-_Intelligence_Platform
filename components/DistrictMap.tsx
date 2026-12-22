@@ -136,19 +136,15 @@ export default function DistrictMap({
       }
 
       const max = Math.max(1, ...valuesRef.current.map((v) => v.value ?? 0));
+      // feature-state is unset (null) for a feature until setFeatureState above has
+      // been applied to its tile; coalesce to the "no data" sentinel so the
+      // comparison below always sees a number, never null.
+      const stateValue: ExpressionSpecification = ["coalesce", ["feature-state", "value"], NO_VALUE_SENTINEL];
       const fillColor: ExpressionSpecification = [
         "case",
-        ["<", ["feature-state", "value"], 0],
+        ["<", stateValue, 0],
         NO_DATA,
-        [
-          "interpolate",
-          ["linear"],
-          ["feature-state", "value"],
-          0,
-          SEQUENTIAL_BLUE[0],
-          max,
-          SEQUENTIAL_BLUE[SEQUENTIAL_BLUE.length - 1],
-        ],
+        ["interpolate", ["linear"], stateValue, 0, SEQUENTIAL_BLUE[0], max, SEQUENTIAL_BLUE[SEQUENTIAL_BLUE.length - 1]],
       ];
       map.setPaintProperty(FILL_LAYER, "fill-color", fillColor);
       map.setFilter(SELECTED_LAYER, ["==", ["get", "district_id"], selectedRef.current ?? "__none__"]);
@@ -251,19 +247,12 @@ export default function DistrictMap({
     for (const v of values) {
       map.setFeatureState({ source: SOURCE_ID, id: v.districtId }, { value: v.value ?? NO_VALUE_SENTINEL });
     }
+    const stateValue: ExpressionSpecification = ["coalesce", ["feature-state", "value"], NO_VALUE_SENTINEL];
     const fillColor: ExpressionSpecification = [
       "case",
-      ["<", ["feature-state", "value"], 0],
+      ["<", stateValue, 0],
       NO_DATA,
-      [
-        "interpolate",
-        ["linear"],
-        ["feature-state", "value"],
-        0,
-        SEQUENTIAL_BLUE[0],
-        maxValue,
-        SEQUENTIAL_BLUE[SEQUENTIAL_BLUE.length - 1],
-      ],
+      ["interpolate", ["linear"], stateValue, 0, SEQUENTIAL_BLUE[0], maxValue, SEQUENTIAL_BLUE[SEQUENTIAL_BLUE.length - 1]],
     ];
     map.setPaintProperty(FILL_LAYER, "fill-color", fillColor);
     map.setFilter(SELECTED_LAYER, ["==", ["get", "district_id"], selectedDistrictId ?? "__none__"]);

@@ -29,7 +29,8 @@ export default async function AlertsPage() {
         <p className="mt-2 max-w-3xl text-sm text-text-secondary">
           Every district-month is checked against its own recent history for{" "}
           <span className="text-text-primary">Rapid diagnostic test for Malaria positive</span>. A row is flagged{" "}
-          <span className="font-medium" style={{ color: "var(--color-alert)" }}>
+          <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
+            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: "var(--color-alert)" }} />
             Above expected range
           </span>{" "}
           when the reported value exceeds the mean of the prior months plus two standard deviations. This flags an

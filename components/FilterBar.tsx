@@ -41,9 +41,12 @@ export default function FilterBar({
       className="flex flex-wrap items-end gap-4 border-b bg-page px-4 py-3 sm:px-6"
       style={{ borderColor: "var(--color-border)" }}
     >
-      <label className={labelClass}>
-        <span className="mb-1 text-sm text-text-secondary">Element</span>
+      <div className={labelClass}>
+        <label htmlFor="filter-element" className="mb-1 text-sm text-text-secondary">
+          Element
+        </label>
         <select
+          id="filter-element"
           className={selectClass}
           style={selectStyle}
           value={selection.elementId}
@@ -64,11 +67,14 @@ export default function FilterBar({
             ))}
           </optgroup>
         </select>
-      </label>
+      </div>
 
-      <label className={labelClass}>
-        <span className="mb-1 text-sm text-text-secondary">Month</span>
+      <div className={labelClass}>
+        <label htmlFor="filter-month" className="mb-1 text-sm text-text-secondary">
+          Month
+        </label>
         <select
+          id="filter-month"
           className={selectClass}
           style={selectStyle}
           value={selection.month}
@@ -80,11 +86,14 @@ export default function FilterBar({
             </option>
           ))}
         </select>
-      </label>
+      </div>
 
-      <label className={labelClass}>
-        <span className="mb-1 text-sm text-text-secondary">District</span>
+      <div className={labelClass}>
+        <label htmlFor="filter-district" className="mb-1 text-sm text-text-secondary">
+          District
+        </label>
         <select
+          id="filter-district"
           className={selectClass}
           style={selectStyle}
           value={selection.districtId ?? ""}
@@ -97,7 +106,7 @@ export default function FilterBar({
             </option>
           ))}
         </select>
-      </label>
+      </div>
     </div>
   );
 }

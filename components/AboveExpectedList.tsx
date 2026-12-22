@@ -15,10 +15,8 @@ export default function AboveExpectedList({ entries }: { entries: AboveExpectedE
     <div>
       <div className="mb-2 flex items-center gap-2">
         <h3 className="text-sm font-medium text-text-secondary">Districts above expected range</h3>
-        <span
-          className="rounded px-1.5 py-0.5 text-xs font-medium text-white"
-          style={{ backgroundColor: "var(--color-alert)" }}
-        >
+        <span className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-xs font-medium text-text-primary" style={{ border: "1px solid var(--color-alert)" }}>
+          <span aria-hidden="true" className="inline-block h-2 w-2 rounded-sm" style={{ backgroundColor: "var(--color-alert)" }} />
           {entries.length}
         </span>
       </div>

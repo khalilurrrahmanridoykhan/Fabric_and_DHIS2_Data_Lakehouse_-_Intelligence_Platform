@@ -41,11 +41,14 @@ export default function TrendChart({
   series,
   title,
   markers,
+  headingLevel = 3,
 }: {
   months: string[];
   series: ChartSeries[];
   title: string;
   markers?: ChartMarker[];
+  /** The section's place in the page's heading outline (default 3, for a chart nested under its own h2). */
+  headingLevel?: 2 | 3;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
@@ -128,7 +131,7 @@ export default function TrendChart({
             const index = items[0].dataIndex ?? -1;
             const marker = markers?.find((m) => m.index === index);
             const markerLine = marker
-              ? `<div style="color:${ALERT};font-weight:600;margin-top:4px">${marker.label}</div>`
+              ? `<div style="display:flex;align-items:center;gap:6px;font-weight:600;margin-top:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${ALERT}"></span>${marker.label}</div>`
               : "";
             return `${items[0].name}<br/>${rows.join("<br/>")}${markerLine}`;
           },
@@ -179,9 +182,11 @@ export default function TrendChart({
     };
   }, [months, series, markers, hasData]);
 
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+
   return (
     <div>
-      <h3 className="mb-2 text-sm font-medium text-text-secondary">{title}</h3>
+      <Heading className="mb-2 text-sm font-medium text-text-secondary">{title}</Heading>
       {!hasData ? (
         <p className="text-sm text-text-secondary">No data available for this selection.</p>
       ) : (

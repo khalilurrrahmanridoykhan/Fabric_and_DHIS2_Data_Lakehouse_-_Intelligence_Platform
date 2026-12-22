@@ -104,9 +104,12 @@ export default function AlertsTable({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-end gap-4">
-        <label className="flex flex-col">
-          <span className="mb-1 text-sm text-text-secondary">Status</span>
+        <div className="flex flex-col">
+          <label htmlFor="alerts-status" className="mb-1 text-sm text-text-secondary">
+            Status
+          </label>
           <select
+            id="alerts-status"
             className={selectClass}
             style={selectStyle}
             value={status}
@@ -118,11 +121,19 @@ export default function AlertsTable({
               </option>
             ))}
           </select>
-        </label>
+        </div>
 
-        <label className="flex flex-col">
-          <span className="mb-1 text-sm text-text-secondary">District</span>
-          <select className={selectClass} style={selectStyle} value={districtId} onChange={(e) => setDistrictId(e.target.value)}>
+        <div className="flex flex-col">
+          <label htmlFor="alerts-district" className="mb-1 text-sm text-text-secondary">
+            District
+          </label>
+          <select
+            id="alerts-district"
+            className={selectClass}
+            style={selectStyle}
+            value={districtId}
+            onChange={(e) => setDistrictId(e.target.value)}
+          >
             <option value="all">All districts</option>
             {districts.map((d) => (
               <option key={d.id} value={d.id}>
@@ -130,7 +141,7 @@ export default function AlertsTable({
               </option>
             ))}
           </select>
-        </label>
+        </div>
 
         <button
           type="button"
@@ -170,10 +181,12 @@ export default function AlertsTable({
                 </td>
                 <td className="py-2">
                   {r.status === "alert" ? (
-                    <span
-                      className="rounded px-1.5 py-0.5 text-xs font-medium text-white"
-                      style={{ backgroundColor: "var(--color-alert)" }}
-                    >
+                    <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
+                      <span
+                        aria-hidden="true"
+                        className="inline-block h-2.5 w-2.5 rounded-sm"
+                        style={{ backgroundColor: "var(--color-alert)" }}
+                      />
                       {ALERT_STATUS_LABELS[r.status]}
                     </span>
                   ) : (
