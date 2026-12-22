@@ -9,6 +9,7 @@
   --color-gridline: #e7e7e7;
   --color-baseline: #c2c2c2;
   --color-accent: #257de0;
+  --color-series-2: #f47230;
   --color-alert: #dc3c3d;
   --color-no-data: #9c9c9c;
   --color-border: rgba(11, 11, 11, 0.1);
@@ -25,6 +26,7 @@
     --color-gridline: #303030;
     --color-baseline: #474747;
     --color-accent: #338ced;
+    --color-series-2: #e76624;
     --color-alert: #dc3c3d;
     --color-no-data: #9c9c9c;
     --color-border: rgba(255, 255, 255, 0.1);
@@ -40,6 +42,7 @@
   --color-gridline: var(--color-gridline);
   --color-baseline: var(--color-baseline);
   --color-accent: var(--color-accent);
+  --color-series-2: var(--color-series-2);
   --color-alert: var(--color-alert);
   --color-no-data: var(--color-no-data);
   --color-border: var(--color-border);

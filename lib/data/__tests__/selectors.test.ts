@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  alertMonthsForDistrict,
   allMonths,
   compareMonthTotals,
   compareMonths,
+  districtThresholdSeries,
   findDistrictByName,
   findElementByName,
   formatMonthLabel,
@@ -13,6 +15,7 @@ import {
   nationalTotal,
   parseMonth,
   rdtPositivityRate,
+  reportedMonths,
   sortAlertsNewestFirst,
   toPublicGeoJson,
 } from "@/lib/data/selectors";
@@ -217,6 +220,34 @@ describe("monthlySeries (rule 1: a missing report is null, not zero)", () => {
 
   it("reads a single district's own value, null when it didn't report", () => {
     expect(monthlySeries(rows, "e1", months, "d1")).toEqual([10, null]);
+  });
+});
+
+describe("reportedMonths", () => {
+  it("flags each month true/false for whether the district reported", () => {
+    const rows: FactRow[] = [
+      { element_id: "e1", district_id: "d1", month: "2025-01-01", value: 10, is_reported: true },
+      { element_id: "e1", district_id: "d1", month: "2025-02-01", value: null, is_reported: false },
+    ];
+    expect(reportedMonths(rows, "e1", "d1", ["2025-01-01", "2025-02-01", "2025-03-01"])).toEqual([true, false, false]);
+  });
+});
+
+describe("districtThresholdSeries / alertMonthsForDistrict", () => {
+  const alerts: AlertRow[] = [
+    { element_id: "e", district_id: "d1", month: "2025-01-01", value: 5, n_prior: 12, mean_prior: 1, sd_prior: 1, threshold: 3, status: "normal" },
+    { element_id: "e", district_id: "d1", month: "2025-02-01", value: 50, n_prior: 12, mean_prior: 1, sd_prior: 1, threshold: 3, status: "alert" },
+    { element_id: "e", district_id: "d2", month: "2025-01-01", value: 5, n_prior: 12, mean_prior: 1, sd_prior: 1, threshold: 9, status: "normal" },
+  ];
+  const months = ["2025-01-01", "2025-02-01", "2025-03-01"];
+
+  it("returns a null threshold for months without an alert row for that district", () => {
+    expect(districtThresholdSeries(alerts, "d1", months)).toEqual([3, 3, null]);
+  });
+
+  it("only includes months where that district's status is alert", () => {
+    expect(alertMonthsForDistrict(alerts, "d1")).toEqual(new Set(["2025-02-01"]));
+    expect(alertMonthsForDistrict(alerts, "d2")).toEqual(new Set());
   });
 });
 

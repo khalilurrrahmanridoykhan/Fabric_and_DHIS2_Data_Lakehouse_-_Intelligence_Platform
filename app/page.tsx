@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDataSource } from "@/lib/data/source";
 import { resolveOverviewSelection } from "@/lib/url/overview-params";
 import {
@@ -11,7 +12,6 @@ import {
   toPublicGeoJson,
 } from "@/lib/data/selectors";
 import { formatNumber, formatPercent } from "@/lib/format";
-import DemoNotice from "@/components/DemoNotice";
 import FilterBar from "@/components/FilterBar";
 import StatTile, { type StatDelta } from "@/components/StatTile";
 import TrendChart from "@/components/TrendChart";
@@ -108,6 +108,7 @@ export default async function OverviewPage(props: PageProps<"/">) {
   // --- Standing panel of every above-expected-range alert, independent of the month filter ---
 
   const aboveExpectedEntries = sortAlertsNewestFirst(snapshot.alerts.filter((a) => a.status === "alert")).map((a) => ({
+    districtId: a.district_id,
     district: snapshot.dim_district.find((d) => d.district_id === a.district_id)?.district ?? a.district_id,
     month: a.month,
     value: a.value as number,
@@ -121,11 +122,8 @@ export default async function OverviewPage(props: PageProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <DemoNotice exportedAt={snapshot.meta.exported_at} />
-
       <header className="border-b bg-surface px-4 py-4 sm:px-6" style={{ borderColor: "var(--color-border)" }}>
-        <h1 className="text-xl font-semibold text-text-primary">Sierra Leone malaria dashboard</h1>
-        <p className="text-sm text-text-secondary">Overview</p>
+        <h1 className="text-xl font-semibold text-text-primary">Overview</h1>
       </header>
 
       <FilterBar
@@ -166,13 +164,24 @@ export default async function OverviewPage(props: PageProps<"/">) {
         </section>
 
         <section aria-label="District map and selection" className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
-          <h2 className="mb-2 text-sm font-medium text-text-secondary">{`${selectedElement.element} by district`}</h2>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-medium text-text-secondary">{`${selectedElement.element} by district`}</h2>
+            {selectedDistrict ? (
+              <Link href={`/districts/${selectedDistrict.district_id}`} className="text-sm text-accent hover:underline">
+                {`View ${selectedDistrict.district} district page \u2192`}
+              </Link>
+            ) : null}
+          </div>
           <DistrictMap geo={toPublicGeoJson(snapshot.geo)} values={mapValues} selectedDistrictId={districtId} unit="cases" />
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
-            <TrendChart months={months} values={trendSeries} unit="cases" title={trendTitle} />
+            <TrendChart
+              months={months}
+              series={[{ name: selectedElement.element, values: trendSeries, unit: "cases", color: "accent", area: true }]}
+              title={trendTitle}
+            />
           </section>
 
           <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>

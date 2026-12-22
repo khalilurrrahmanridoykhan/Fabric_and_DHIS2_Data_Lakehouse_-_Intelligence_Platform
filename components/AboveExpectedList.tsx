@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { formatMonthLabel } from "@/lib/data/selectors";
 import { formatNumber } from "@/lib/format";
 
 export type AboveExpectedEntry = {
+  districtId: string;
   district: string;
   month: string;
   value: number;
@@ -33,7 +35,9 @@ export default function AboveExpectedList({ entries }: { entries: AboveExpectedE
           {entries.map((entry) => (
             <li key={`${entry.district}-${entry.month}`} className="flex items-center justify-between gap-3 py-2 text-sm">
               <div>
-                <span className="font-medium text-text-primary">{entry.district}</span>
+                <Link href={`/districts/${entry.districtId}`} className="font-medium text-text-primary hover:underline">
+                  {entry.district}
+                </Link>
                 <span className="ml-2 text-text-secondary">{formatMonthLabel(entry.month)}</span>
               </div>
               <div className="text-right [font-variant-numeric:tabular-nums]">

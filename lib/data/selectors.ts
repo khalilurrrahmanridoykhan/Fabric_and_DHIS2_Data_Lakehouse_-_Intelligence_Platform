@@ -260,6 +260,14 @@ export function monthlySeries(
   });
 }
 
+/** One flag per month: did this district report this element that month? */
+export function reportedMonths(rows: FactRow[], elementId: string, districtId: string, months: string[]): boolean[] {
+  return months.map((month) => {
+    const row = rows.find((r) => r.element_id === elementId && r.district_id === districtId && r.month === month);
+    return row?.is_reported ?? false;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Alerts (rule 8): "Above expected range", never "outbreak" — the rule does
 // not account for season.
@@ -278,6 +286,22 @@ export function alertsByStatus(alerts: AlertRow[], status: AlertStatus): AlertRo
 
 export function sortAlertsNewestFirst(alerts: AlertRow[]): AlertRow[] {
   return [...alerts].sort((a, b) => compareMonths(b.month, a.month));
+}
+
+export function alertsForDistrict(alerts: AlertRow[], districtId: string): AlertRow[] {
+  return alerts.filter((a) => a.district_id === districtId);
+}
+
+/** One threshold value per month for a district, null where there isn't one
+ * (no alert row that month, or not enough history yet). */
+export function districtThresholdSeries(alerts: AlertRow[], districtId: string, months: string[]): (number | null)[] {
+  const byMonth = new Map(alertsForDistrict(alerts, districtId).map((a) => [a.month, a]));
+  return months.map((month) => byMonth.get(month)?.threshold ?? null);
+}
+
+/** Months, among `months`, where this district was flagged "alert" (rule 8). */
+export function alertMonthsForDistrict(alerts: AlertRow[], districtId: string): Set<string> {
+  return new Set(alertsForDistrict(alerts, districtId).filter((a) => a.status === "alert").map((a) => a.month));
 }
 
 // ---------------------------------------------------------------------------

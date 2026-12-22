@@ -6,6 +6,7 @@ export type ThemeColors = {
   gridline: string;
   baseline: string;
   accent: string;
+  series2: string;
   border: string;
 };
 
@@ -17,6 +18,7 @@ const VAR_NAMES: Record<keyof ThemeColors, string> = {
   gridline: "--color-gridline",
   baseline: "--color-baseline",
   accent: "--color-accent",
+  series2: "--color-series-2",
   border: "--color-border",
 };
 
