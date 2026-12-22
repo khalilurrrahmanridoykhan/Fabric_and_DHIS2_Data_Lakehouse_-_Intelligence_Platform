@@ -66,6 +66,12 @@ export default function AlertsTable({
   const [sortKey, setSortKey] = useState<SortKey>("month");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
+  const statusCounts = useMemo(() => {
+    const counts = new Map<AlertStatus | "all", number>([["all", rows.length]]);
+    for (const r of rows) counts.set(r.status, (counts.get(r.status) ?? 0) + 1);
+    return counts;
+  }, [rows]);
+
   const filtered = useMemo(() => {
     return rows
       .filter((r) => status === "all" || r.status === status)
@@ -85,119 +91,158 @@ export default function AlertsTable({
   function headerButton(key: SortKey, label: string, align: "left" | "right" = "left") {
     const active = key === sortKey;
     return (
-      <th scope="col" className={`py-2 pr-4 ${align === "right" ? "text-right" : "text-left"}`}>
+      <th
+        scope="col"
+        className={`sticky top-0 z-10 bg-surface py-2.5 pr-4 first:pl-4 ${align === "right" ? "text-right" : "text-left"}`}
+      >
         <button
           type="button"
           onClick={() => toggleSort(key)}
-          className="inline-flex items-center gap-1 font-medium text-text-secondary hover:text-text-primary"
+          className={`inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide transition-colors ${
+            active ? "text-text-primary" : "text-text-secondary hover:text-text-primary"
+          }`}
         >
           {label}
-          {active ? <span aria-hidden="true">{sortDir === "asc" ? "\u25B2" : "\u25BC"}</span> : null}
+          <span aria-hidden="true" className={active ? "" : "opacity-30"}>
+            {sortDir === "asc" || !active ? "\u25B2" : "\u25BC"}
+          </span>
         </button>
       </th>
     );
   }
 
-  const selectClass = "rounded border bg-surface px-2 py-1.5 text-sm text-text-primary";
-  const selectStyle = { borderColor: "var(--color-border)" };
-
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <div className="flex flex-col">
-          <label htmlFor="alerts-status" className="mb-1 text-sm text-text-secondary">
-            Status
-          </label>
-          <select
-            id="alerts-status"
-            className={selectClass}
-            style={selectStyle}
-            value={status}
-            onChange={(e) => setStatus(e.target.value as AlertStatus | "all")}
-          >
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s === "all" ? "All statuses" : ALERT_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Status</span>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by status">
+            {STATUS_OPTIONS.map((s) => {
+              const active = s === status;
+              const label = s === "all" ? "All" : ALERT_STATUS_LABELS[s];
+              const count = statusCounts.get(s) ?? 0;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => setStatus(s)}
+                  aria-pressed={active}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors"
+                  style={{
+                    borderColor: active ? "var(--color-accent)" : "var(--color-border)",
+                    backgroundColor: active ? "var(--color-accent-soft)" : "var(--color-surface)",
+                    color: active ? "var(--color-text-primary)" : "var(--color-text-secondary)",
+                  }}
+                >
+                  {s === "alert" ? (
+                    <span aria-hidden="true" className="inline-block h-2 w-2 rounded-sm" style={{ backgroundColor: "var(--color-alert)" }} />
+                  ) : null}
+                  {label}
+                  <span className="text-xs">{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="flex flex-col">
-          <label htmlFor="alerts-district" className="mb-1 text-sm text-text-secondary">
-            District
-          </label>
-          <select
-            id="alerts-district"
-            className={selectClass}
-            style={selectStyle}
-            value={districtId}
-            onChange={(e) => setDistrictId(e.target.value)}
-          >
-            <option value="all">All districts</option>
-            {districts.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col">
+            <label htmlFor="alerts-district" className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">
+              District
+            </label>
+            <select
+              id="alerts-district"
+              className="ui-select rounded-lg border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-sm"
+              style={{ borderColor: "var(--color-border)" }}
+              value={districtId}
+              onChange={(e) => setDistrictId(e.target.value)}
+            >
+              <option value="all">All districts</option>
+              {districts.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => downloadCsv(filtered)}
-          className="rounded border px-3 py-1.5 text-sm text-text-primary hover:bg-page"
-          style={selectStyle}
-        >
-          Download CSV ({filtered.length} rows)
-        </button>
+          <button
+            type="button"
+            onClick={() => downloadCsv(filtered)}
+            className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90"
+            style={{ backgroundColor: "var(--color-accent-solid)" }}
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none">
+              <path
+                d="M8 1.5v8m0 0L5 6.5M8 9.5l3-3M2.5 11.5v1.6a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.6"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            CSV ({filtered.length})
+          </button>
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b" style={{ borderColor: "var(--color-border)" }}>
-              {headerButton("district", "District")}
-              {headerButton("month", "Month")}
-              {headerButton("value", "Value", "right")}
-              {headerButton("threshold", "Threshold", "right")}
-              {headerButton("status", "Status")}
-            </tr>
-          </thead>
-          <tbody className="divide-y" style={{ borderColor: "var(--color-border)" }}>
-            {filtered.map((r) => (
-              <tr key={`${r.districtId}-${r.month}`}>
-                <td className="py-2 pr-4">
-                  <Link href={`/districts/${r.districtId}`} className="text-text-primary hover:underline">
-                    {r.district}
-                  </Link>
-                </td>
-                <td className="py-2 pr-4">{formatMonthLabel(r.month)}</td>
-                <td className="py-2 pr-4 text-right [font-variant-numeric:tabular-nums]">
-                  {r.value === null ? "\u2014" : formatNumber(r.value)}
-                </td>
-                <td className="py-2 pr-4 text-right [font-variant-numeric:tabular-nums]">
-                  {r.threshold === null ? "\u2014" : formatNumber(Math.round(r.threshold))}
-                </td>
-                <td className="py-2">
-                  {r.status === "alert" ? (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                      <span
-                        aria-hidden="true"
-                        className="inline-block h-2.5 w-2.5 rounded-sm"
-                        style={{ backgroundColor: "var(--color-alert)" }}
-                      />
-                      {ALERT_STATUS_LABELS[r.status]}
-                    </span>
-                  ) : (
-                    <span className="text-text-secondary">{ALERT_STATUS_LABELS[r.status]}</span>
-                  )}
-                </td>
+      <div className="overflow-hidden rounded-xl border bg-surface shadow-sm" style={{ borderColor: "var(--color-border)" }}>
+        <div className="max-h-[34rem] min-w-0 overflow-auto">
+          <table className="w-full min-w-[32rem] table-fixed text-sm">
+            <colgroup>
+              <col className="w-[26%]" />
+              <col className="w-[18%]" />
+              <col className="w-[16%]" />
+              <col className="w-[16%]" />
+              <col className="w-[24%]" />
+            </colgroup>
+            <thead>
+              <tr className="border-b" style={{ borderColor: "var(--color-border)" }}>
+                {headerButton("district", "District")}
+                {headerButton("month", "Month")}
+                {headerButton("value", "Value", "right")}
+                {headerButton("threshold", "Threshold", "right")}
+                {headerButton("status", "Status")}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {filtered.length === 0 ? <p className="py-4 text-sm text-text-secondary">No rows match these filters.</p> : null}
+            </thead>
+            <tbody className="divide-y" style={{ borderColor: "var(--color-border)" }}>
+              {filtered.map((r) => (
+                <tr key={`${r.districtId}-${r.month}`} className="transition-colors even:bg-page/50 hover:bg-accent-soft/60">
+                  <td
+                    className="truncate py-2.5 pr-4 pl-4"
+                    style={{ boxShadow: r.status === "alert" ? "inset 3px 0 0 var(--color-alert)" : undefined }}
+                  >
+                    <Link href={`/districts/${r.districtId}`} className="font-medium text-text-primary hover:underline">
+                      {r.district}
+                    </Link>
+                  </td>
+                  <td className="truncate py-2.5 pr-4 text-text-secondary">{formatMonthLabel(r.month)}</td>
+                  <td className="truncate py-2.5 pr-4 text-right text-text-primary [font-variant-numeric:tabular-nums]">
+                    {r.value === null ? "\u2014" : formatNumber(r.value)}
+                  </td>
+                  <td className="truncate py-2.5 pr-4 text-right text-text-secondary [font-variant-numeric:tabular-nums]">
+                    {r.threshold === null ? "\u2014" : formatNumber(Math.round(r.threshold))}
+                  </td>
+                  <td className="truncate py-2.5 pr-4">
+                    {r.status === "alert" ? (
+                      <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-2 w-2 rounded-sm"
+                          style={{ backgroundColor: "var(--color-alert)" }}
+                        />
+                        {ALERT_STATUS_LABELS[r.status]}
+                      </span>
+                    ) : (
+                      <span className="text-text-secondary">{ALERT_STATUS_LABELS[r.status]}</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {filtered.length === 0 ? <p className="px-4 py-6 text-center text-sm text-text-secondary">No rows match these filters.</p> : null}
       </div>
     </div>
   );

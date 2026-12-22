@@ -3,7 +3,12 @@ import { formatExportedAt } from "@/lib/format";
 
 export const instant = false;
 
-const PIPELINE_STEPS = ["DHIS2 API", "Fabric notebooks", "Lakehouse lh_health (bronze \u2192 silver \u2192 gold)", "This dashboard"];
+const PIPELINE_STEPS = [
+  { title: "DHIS2 API", detail: "Sierra Leone public demo server" },
+  { title: "Fabric notebooks", detail: "Extract and transform" },
+  { title: "Lakehouse lh_health", detail: "bronze \u2192 silver \u2192 gold" },
+  { title: "This dashboard", detail: "Reads the gold-table export" },
+];
 
 const DATA_RULES = [
   "A missing report is not zero. It shows as \u201cNo report\u201d, breaks the line in charts, and is a neutral grey on the map.",
@@ -30,57 +35,102 @@ export default async function AboutPage() {
   const mode = getDataSourceMode();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="mb-6 text-2xl font-semibold text-text-primary">How it works</h1>
+    <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-text-primary">How it works</h1>
+      <p className="mt-1.5 text-sm text-text-secondary">The pipeline behind this dashboard, the rules it follows, and where its limits are.</p>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-lg font-medium text-text-primary">Pipeline</h2>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+      <section className="mt-8">
+        <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-secondary">Pipeline</h2>
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {PIPELINE_STEPS.map((step, i) => (
-            <span key={step} className="flex items-center gap-2">
-              <span className="rounded border bg-surface px-3 py-1.5 text-text-primary" style={{ borderColor: "var(--color-border)" }}>
-                {step}
+            <li
+              key={step.title}
+              className="relative rounded-xl border bg-surface p-4 shadow-sm"
+              style={{ borderColor: "var(--color-border)" }}
+            >
+              <span
+                className="mb-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white"
+                style={{ backgroundColor: "var(--color-accent-solid)" }}
+                aria-hidden="true"
+              >
+                {i + 1}
               </span>
+              <p className="text-sm font-semibold text-text-primary">{step.title}</p>
+              <p className="mt-0.5 text-xs text-text-secondary">{step.detail}</p>
               {i < PIPELINE_STEPS.length - 1 ? (
-                <span aria-hidden="true" className="text-text-secondary">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-8 -right-2.5 hidden text-text-secondary sm:block lg:block"
+                  style={{ opacity: 0.4 }}
+                >
                   &rarr;
                 </span>
               ) : null}
-            </span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-lg font-medium text-text-primary">Data rules</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-text-secondary">
-          {DATA_RULES.map((rule) => (
-            <li key={rule}>{rule}</li>
+      <section className="mt-10">
+        <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-secondary">Data rules</h2>
+        <ol className="grid gap-3 sm:grid-cols-2">
+          {DATA_RULES.map((rule, i) => (
+            <li
+              key={rule}
+              className="flex gap-3 rounded-xl border bg-surface p-4 text-sm text-text-secondary shadow-sm"
+              style={{ borderColor: "var(--color-border)" }}
+            >
+              <span
+                className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold text-text-secondary"
+                style={{ backgroundColor: "var(--color-page)" }}
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <span>{rule}</span>
+            </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section className="mb-8">
-        <h2 className="mb-3 text-lg font-medium text-text-primary">Limits</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm text-text-secondary">
+      <section className="mt-10">
+        <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-secondary">Limits</h2>
+        <ol className="grid gap-3 sm:grid-cols-2">
           {LIMITS.map((limit) => (
-            <li key={limit}>{limit}</li>
+            <li
+              key={limit}
+              className="flex gap-3 rounded-xl border p-4 text-sm text-text-primary shadow-sm"
+              style={{ borderColor: "var(--color-alert)", backgroundColor: "var(--color-alert-soft)" }}
+            >
+              <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full" style={{ backgroundColor: "var(--color-alert)" }} />
+              <span>{limit}</span>
+            </li>
           ))}
-        </ul>
+        </ol>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-medium text-text-primary">Data source</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-text-secondary">Mode</dt>
-          <dd className="text-text-primary">{mode === "snapshot" ? "Snapshot file (data/snapshot.json)" : "Live Fabric GraphQL"}</dd>
-          <dt className="text-text-secondary">Source</dt>
-          <dd className="text-text-primary">{snapshot.meta.source}</dd>
-          <dt className="text-text-secondary">Last export</dt>
-          <dd className="text-text-primary">{formatExportedAt(snapshot.meta.exported_at)}</dd>
-          <dt className="text-text-secondary">Coverage</dt>
-          <dd className="text-text-primary">13 districts, 2024-12 through 2026-11</dd>
-        </dl>
+      <section className="mt-10">
+        <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-secondary">Data source</h2>
+        <div className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
+          <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+            <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
+              <dt className="text-text-secondary">Mode</dt>
+              <dd className="font-medium text-text-primary">{mode === "snapshot" ? "Snapshot file" : "Live Fabric GraphQL"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
+              <dt className="text-text-secondary">Source</dt>
+              <dd className="font-medium text-text-primary">{snapshot.meta.source}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
+              <dt className="text-text-secondary">Last export</dt>
+              <dd className="font-medium text-text-primary">{formatExportedAt(snapshot.meta.exported_at)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-text-secondary">Coverage</dt>
+              <dd className="font-medium text-text-primary">{"13 districts, 2024-12 \u2013 2026-11"}</dd>
+            </div>
+          </dl>
+        </div>
       </section>
     </main>
   );

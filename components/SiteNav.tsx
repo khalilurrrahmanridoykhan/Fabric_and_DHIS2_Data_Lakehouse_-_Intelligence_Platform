@@ -18,12 +18,19 @@ export default function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <header className="border-b bg-surface" style={{ borderColor: "var(--color-border)" }}>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <Link href="/" className="text-sm font-semibold text-text-primary">
-          Sierra Leone malaria dashboard
+    <header className="sticky top-0 z-20 border-b bg-surface" style={{ borderColor: "var(--color-border)" }}>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold tracking-tight text-white"
+            style={{ backgroundColor: "var(--color-accent-solid)" }}
+          >
+            SL
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-text-primary">Malaria Dashboard</span>
         </Link>
-        <nav className="flex gap-4 text-sm" aria-label="Main">
+        <nav className="flex gap-1 text-sm" aria-label="Main">
           {LINKS.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -31,7 +38,10 @@ export default function SiteNav() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={active ? "font-medium text-text-primary" : "text-text-secondary hover:text-text-primary"}
+                className={`rounded-full px-3 py-1.5 transition-colors ${
+                  active ? "font-semibold text-text-primary" : "font-medium text-text-secondary hover:text-text-primary"
+                }`}
+                style={active ? { backgroundColor: "var(--color-accent-soft)" } : undefined}
               >
                 {link.label}
               </Link>

@@ -27,18 +27,29 @@ export default function StatTile({
   value,
   delta,
   footnote,
+  tone = "accent",
 }: {
   label: string;
   value: string;
   delta?: StatDelta;
   footnote?: string;
+  /** Color of the tile's top accent bar. "alert" for the one tile tied to the alert rule. */
+  tone?: "accent" | "alert";
 }) {
   return (
-    <div className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
-      <p className="text-sm text-text-secondary">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-text-primary">{value}</p>
-      {delta ? <DeltaLine delta={delta} /> : null}
-      {footnote ? <p className="mt-1 text-xs text-text-secondary">{footnote}</p> : null}
+    <div
+      className="overflow-hidden rounded-xl border bg-surface shadow-sm"
+      style={{ borderColor: "var(--color-border)" }}
+    >
+      <div className="h-1" style={{ backgroundColor: tone === "alert" ? "var(--color-alert)" : "var(--color-accent)" }} aria-hidden="true" />
+      <div className="p-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">{label}</p>
+        <p className="mt-1.5 text-[1.75rem] font-semibold leading-none tracking-tight text-text-primary [font-variant-numeric:tabular-nums]">
+          {value}
+        </p>
+        {delta ? <DeltaLine delta={delta} /> : null}
+        {footnote ? <p className="mt-1.5 text-xs text-text-secondary">{footnote}</p> : null}
+      </div>
     </div>
   );
 }

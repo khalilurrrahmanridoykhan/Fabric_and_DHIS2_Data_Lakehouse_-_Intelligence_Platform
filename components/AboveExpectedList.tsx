@@ -29,9 +29,12 @@ export default function AboveExpectedList({ entries }: { entries: AboveExpectedE
       {entries.length === 0 ? (
         <p className="text-sm text-text-secondary">No districts are currently above the expected range.</p>
       ) : (
-        <ul className="divide-y" style={{ borderColor: "var(--color-border)" }}>
+        <ul className="-mx-2 divide-y" style={{ borderColor: "var(--color-border)" }}>
           {entries.map((entry) => (
-            <li key={`${entry.district}-${entry.month}`} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <li
+              key={`${entry.district}-${entry.month}`}
+              className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-sm transition-colors hover:bg-page"
+            >
               <div>
                 <Link href={`/districts/${entry.districtId}`} className="font-medium text-text-primary hover:underline">
                   {entry.district}
@@ -39,7 +42,7 @@ export default function AboveExpectedList({ entries }: { entries: AboveExpectedE
                 <span className="ml-2 text-text-secondary">{formatMonthLabel(entry.month)}</span>
               </div>
               <div className="text-right [font-variant-numeric:tabular-nums]">
-                <div className="text-text-primary">{formatNumber(entry.value)}</div>
+                <div className="font-medium text-text-primary">{formatNumber(entry.value)}</div>
                 <div className="text-xs text-text-secondary">
                   threshold {formatNumber(Math.round(entry.threshold))}, +{formatNumber(Math.round(entry.value - entry.threshold))}
                 </div>

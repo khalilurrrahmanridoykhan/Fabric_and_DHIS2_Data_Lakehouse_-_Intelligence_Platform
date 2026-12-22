@@ -43,15 +43,17 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b bg-surface px-4 py-4 sm:px-6" style={{ borderColor: "var(--color-border)" }}>
-        <Link href="/" className="text-sm text-accent hover:underline">
-          {"\u2190"} Overview
-        </Link>
-        <h1 className="mt-1 text-xl font-semibold text-text-primary">{district.district}</h1>
+      <header className="border-b bg-surface px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <Link href="/" className="inline-flex items-center gap-1 text-sm font-medium text-text-secondary hover:text-accent">
+            {"\u2190"} Overview
+          </Link>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-text-primary">{district.district}</h1>
+        </div>
       </header>
 
-      <main className="flex-1 space-y-6 px-4 py-6 sm:px-6">
-        <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
           <TrendChart
             months={months}
             title={`${district.district} \u2014 ${rdtPositive.element}`}
@@ -65,7 +67,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+          <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
             <TrendChart
               months={months}
               title="RDT positive against negative"
@@ -77,7 +79,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
             />
           </section>
 
-          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+          <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
             <TrendChart
               months={months}
               title="ANC 1st against 2nd visit"
@@ -90,7 +92,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
           </section>
         </div>
 
-        <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+        <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
           <ReportingHistory months={months} reported={reportingHistory} headingLevel={2} />
         </section>
       </main>

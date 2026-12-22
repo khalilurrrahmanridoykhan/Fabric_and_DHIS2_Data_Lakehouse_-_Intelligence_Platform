@@ -1,6 +1,7 @@
 import { getDataSource } from "@/lib/data/source";
 import { sortAlertsNewestFirst } from "@/lib/data/selectors";
 import AlertsTable, { type EnrichedAlertRow } from "@/components/AlertsTable";
+import StatTile from "@/components/StatTile";
 
 export const instant = false;
 
@@ -22,10 +23,14 @@ export default async function AlertsPage() {
     .map((d) => ({ id: d.district_id, label: d.district }))
     .sort((a, b) => a.label.localeCompare(b.label));
 
+  const aboveExpectedRows = rows.filter((r) => r.status === "alert");
+  const districtsAffected = new Set(aboveExpectedRows.map((r) => r.districtId)).size;
+  const noReportCount = rows.filter((r) => r.status === "no report").length;
+
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold text-text-primary">Alerts</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Alerts</h1>
         <p className="mt-2 max-w-3xl text-sm text-text-secondary">
           Every district-month is checked against its own recent history for{" "}
           <span className="text-text-primary">Rapid diagnostic test for Malaria positive</span>. A row is flagged{" "}
@@ -41,6 +46,13 @@ export default async function AlertsPage() {
           to compute a threshold).
         </p>
       </header>
+
+      <section aria-label="Alert summary" className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile label="Total rows" value={String(rows.length)} footnote="13 districts × 23 months" />
+        <StatTile label="Above expected range" value={String(aboveExpectedRows.length)} tone="alert" footnote="all time" />
+        <StatTile label="Districts affected" value={String(districtsAffected)} footnote="by an alert, ever" />
+        <StatTile label="No report" value={String(noReportCount)} footnote="district-months missing" />
+      </section>
 
       <AlertsTable rows={rows} districts={districts} />
     </main>

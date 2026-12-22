@@ -122,18 +122,25 @@ export default async function OverviewPage(props: PageProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b bg-surface px-4 py-4 sm:px-6" style={{ borderColor: "var(--color-border)" }}>
-        <h1 className="text-xl font-semibold text-text-primary">Overview</h1>
+      <header className="border-b bg-surface px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Overview</h1>
+          <p className="mt-1 text-sm text-text-secondary">National and district-level malaria reporting at a glance.</p>
+        </div>
       </header>
 
-      <FilterBar
-        elements={elementOptions}
-        months={months}
-        districts={districtOptions}
-        selection={{ elementId, month, districtId }}
-      />
+      <div className="border-b bg-page px-4 py-4 sm:px-6" style={{ borderColor: "var(--color-border)" }}>
+        <div className="mx-auto max-w-7xl">
+          <FilterBar
+            elements={elementOptions}
+            months={months}
+            districts={districtOptions}
+            selection={{ elementId, month, districtId }}
+          />
+        </div>
+      </div>
 
-      <main className="flex-1 space-y-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6">
         <section
           aria-label="Key figures"
           className="grid grid-cols-2 gap-4 lg:grid-cols-4"
@@ -160,14 +167,15 @@ export default async function OverviewPage(props: PageProps<"/">) {
             value={`${aboveExpectedNowCount} of ${totalDistricts}`}
             delta={aboveExpectedDelta}
             footnote="Rapid diagnostic test for Malaria positive"
+            tone="alert"
           />
         </section>
 
-        <section aria-label="District map and selection" className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
-          <div className="mb-2 flex items-center justify-between gap-2">
+        <section aria-label="District map and selection" className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-text-secondary">{`${selectedElement.element} by district`}</h2>
             {selectedDistrict ? (
-              <Link href={`/districts/${selectedDistrict.district_id}`} className="text-sm text-accent hover:underline">
+              <Link href={`/districts/${selectedDistrict.district_id}`} className="pill-link-accent rounded-full px-3 py-1 text-xs font-medium">
                 {`View ${selectedDistrict.district} district page \u2192`}
               </Link>
             ) : null}
@@ -176,7 +184,7 @@ export default async function OverviewPage(props: PageProps<"/">) {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+          <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
             <TrendChart
               months={months}
               series={[{ name: selectedElement.element, values: trendSeries, unit: "cases", color: "accent", area: true }]}
@@ -184,7 +192,7 @@ export default async function OverviewPage(props: PageProps<"/">) {
             />
           </section>
 
-          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+          <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
             <AboveExpectedList entries={aboveExpectedEntries} />
           </section>
         </div>

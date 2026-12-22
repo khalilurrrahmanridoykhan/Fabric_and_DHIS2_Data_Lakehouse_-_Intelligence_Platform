@@ -2,34 +2,39 @@
 
 :root {
   color-scheme: light;
-  --color-page: #f9f9f9;
+  --color-page: #f7f8fa;
   --color-surface: #ffffff;
-  --color-text-primary: #191919;
+  --color-text-primary: #16181d;
   --color-text-secondary: #666666;
   --color-gridline: #e7e7e7;
   --color-baseline: #c2c2c2;
   --color-accent: #257de0;
+  --color-accent-soft: #e7f0fc;
+  --color-accent-solid: #1557b0;
   --color-series-2: #f47230;
   --color-alert: #dc3c3d;
+  --color-alert-soft: #fbe9e9;
   --color-no-data: #9c9c9c;
-  --color-border: rgba(11, 11, 11, 0.1);
+  --color-border: rgba(11, 11, 11, 0.09);
   --color-delta-good: #006c10;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-page: #0b0b0b;
-    --color-surface: #191919;
+    --color-page: #0a0b0d;
+    --color-surface: #16181c;
     --color-text-primary: #efefef;
     --color-text-secondary: #9c9c9c;
-    --color-gridline: #303030;
+    --color-gridline: #2c2f33;
     --color-baseline: #474747;
     --color-accent: #338ced;
+    --color-accent-soft: #15283c;
     --color-series-2: #e76624;
     --color-alert: #dc3c3d;
+    --color-alert-soft: #311b1b;
     --color-no-data: #9c9c9c;
-    --color-border: rgba(255, 255, 255, 0.1);
+    --color-border: rgba(255, 255, 255, 0.09);
     --color-delta-good: #53c556;
   }
 }
@@ -42,8 +47,11 @@
   --color-gridline: var(--color-gridline);
   --color-baseline: var(--color-baseline);
   --color-accent: var(--color-accent);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-accent-solid: var(--color-accent-solid);
   --color-series-2: var(--color-series-2);
   --color-alert: var(--color-alert);
+  --color-alert-soft: var(--color-alert-soft);
   --color-no-data: var(--color-no-data);
   --color-border: var(--color-border);
   --font-sans: var(--font-geist-sans);
@@ -52,6 +60,14 @@
 body {
   background: var(--color-page);
   color: var(--color-text-primary);
+}
+
+/* body is a flex column (see layout.tsx); a flex item's default min-width is
+   its content's max-content size, so a wide table deep inside one page could
+   otherwise force the whole page wider than the viewport instead of
+   scrolling inside its own overflow-auto container. */
+body > * {
+  min-width: 0;
 }
 
 * {
@@ -73,4 +89,80 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+  /* table-layout:auto (the default) ignores a small explicit width when
+     content needs more, which would otherwise widen the page even though
+     this table is visually clipped to 1x1px. */
+  table-layout: fixed;
+}
+
+/* A soft-accent pill link/badge that solidifies on hover - used where a server
+   component needs a hover state without an event handler (which a server
+   component can't pass to a client component prop). */
+.pill-link-accent {
+  background-color: var(--color-accent-soft);
+  color: var(--color-text-primary);
+  transition: background-color 150ms, color 150ms;
+}
+.pill-link-accent:hover {
+  background-color: var(--color-accent-solid);
+  color: #ffffff;
+}
+
+/* A plain <select> with a custom chevron, matching the rest of the UI's chrome
+   (native selects can't be restyled past this without losing OS accessibility
+   behavior, so we keep the element native and only reskin its box + arrow). */
+.ui-select {
+  appearance: none;
+  background-color: var(--color-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23888888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  padding-right: 2rem;
+}
+
+/* MapLibre's default popup/control chrome is a fixed white, so it stays
+   legible and matches the page's theme in dark mode too. */
+.maplibregl-popup-content {
+  background: var(--color-surface) !important;
+  color: var(--color-text-primary);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 10px 12px;
+}
+
+.maplibregl-popup-tip {
+  display: none;
+}
+
+/* !important throughout: maplibre-gl.css is injected by a dynamically-loaded
+   client chunk, so it can land after this stylesheet and win equal-specificity
+   ties otherwise, leaving the controls permanently white in dark mode. */
+.maplibregl-ctrl-group {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border);
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  background: var(--color-surface) !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background: var(--color-page) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-border);
+}
+
+.maplibregl-ctrl-icon {
+  filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-icon {
+    filter: invert(1) brightness(1.6) !important;
+  }
 }

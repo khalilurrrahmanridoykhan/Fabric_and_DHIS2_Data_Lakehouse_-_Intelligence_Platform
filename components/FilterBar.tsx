@@ -32,17 +32,14 @@ export default function FilterBar({
   const ancElements = elements.filter((e) => e.category === "ANC");
   const monthsNewestFirst = [...months].reverse();
 
-  const selectClass = "w-full min-w-0 rounded border bg-surface px-2 py-1.5 text-sm text-text-primary";
+  const selectClass = "ui-select w-full min-w-0 rounded-lg border bg-surface px-3 py-2 text-sm font-medium text-text-primary shadow-sm transition-colors focus:border-accent";
   const selectStyle = { borderColor: "var(--color-border)" };
-  const labelClass = "flex min-w-0 flex-1 flex-col basis-full sm:basis-48";
+  const labelClass = "flex min-w-0 flex-1 flex-col basis-full sm:basis-52";
 
   return (
-    <div
-      className="flex flex-wrap items-end gap-4 border-b bg-page px-4 py-3 sm:px-6"
-      style={{ borderColor: "var(--color-border)" }}
-    >
+    <div className="flex flex-wrap items-end gap-3">
       <div className={labelClass}>
-        <label htmlFor="filter-element" className="mb-1 text-sm text-text-secondary">
+        <label htmlFor="filter-element" className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">
           Element
         </label>
         <select
@@ -70,7 +67,7 @@ export default function FilterBar({
       </div>
 
       <div className={labelClass}>
-        <label htmlFor="filter-month" className="mb-1 text-sm text-text-secondary">
+        <label htmlFor="filter-month" className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">
           Month
         </label>
         <select
@@ -89,7 +86,7 @@ export default function FilterBar({
       </div>
 
       <div className={labelClass}>
-        <label htmlFor="filter-district" className="mb-1 text-sm text-text-secondary">
+        <label htmlFor="filter-district" className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">
           District
         </label>
         <select

@@ -264,7 +264,7 @@ export default function DistrictMap({
         ref={containerRef}
         role="img"
         aria-label="Map of the 13 districts, colored by the selected element's value for the selected month. Use the district filter above for the same selection without the map."
-        className="h-72 w-full overflow-hidden rounded-lg border sm:h-96"
+        className="h-72 w-full overflow-hidden rounded-lg border sm:h-[26rem]"
         style={{ borderColor: "var(--color-border)" }}
       />
       {status === "error" ? (
@@ -274,16 +274,18 @@ export default function DistrictMap({
       ) : null}
       {status === "loading" ? <p className="mt-2 text-sm text-text-secondary">Loading map…</p> : null}
 
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-text-secondary">
-        <span>0</span>
-        <div
-          className="h-2 w-28 flex-none rounded-full"
-          style={{ background: `linear-gradient(to right, ${SEQUENTIAL_BLUE.join(",")})` }}
-          aria-hidden="true"
-        />
-        <span>{formatNumber(maxValue)}</span>
-        <span className="ml-2 flex items-center gap-1.5">
-          <span className="inline-block h-2 w-4 rounded-full" style={{ background: NO_DATA }} aria-hidden="true" />
+      <div className="mt-3 flex flex-wrap items-center gap-4 rounded-lg px-3 py-2 text-xs text-text-secondary" style={{ backgroundColor: "var(--color-page)" }}>
+        <div className="flex flex-1 items-center gap-2">
+          <span className="font-medium text-text-primary [font-variant-numeric:tabular-nums]">0</span>
+          <div
+            className="h-2 min-w-20 flex-1 rounded-full sm:max-w-40"
+            style={{ background: `linear-gradient(to right, ${SEQUENTIAL_BLUE.join(",")})` }}
+            aria-hidden="true"
+          />
+          <span className="font-medium text-text-primary [font-variant-numeric:tabular-nums]">{formatNumber(maxValue)}</span>
+        </div>
+        <span className="flex items-center gap-1.5 border-l pl-4" style={{ borderColor: "var(--color-border)" }}>
+          <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: NO_DATA }} aria-hidden="true" />
           No report
         </span>
       </div>
