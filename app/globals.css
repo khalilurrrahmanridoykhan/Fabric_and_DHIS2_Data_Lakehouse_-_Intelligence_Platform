@@ -79,6 +79,12 @@ body > * {
   outline-offset: 2px;
 }
 
+/* Wrap a <table> in a div with this class (don't put it on the table itself):
+   a table's own `height`/`width` are only a minimum, which its layout
+   algorithm overrides whenever rows or columns need more - so a <table
+   class="sr-only-table"> still renders at its full content size, just
+   invisibly, and that real box still widens/heightens the page. A div's
+   box isn't subject to that table quirk, so clipping lives here instead. */
 .sr-only-table {
   position: absolute;
   width: 1px;
@@ -89,10 +95,6 @@ body > * {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-  /* table-layout:auto (the default) ignores a small explicit width when
-     content needs more, which would otherwise widen the page even though
-     this table is visually clipped to 1x1px. */
-  table-layout: fixed;
 }
 
 /* A soft-accent pill link/badge that solidifies on hover - used where a server

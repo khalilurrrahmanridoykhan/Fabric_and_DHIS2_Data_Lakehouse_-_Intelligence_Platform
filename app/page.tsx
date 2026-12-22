@@ -104,6 +104,16 @@ export default async function OverviewPage(props: PageProps<"/">) {
   const trendTitle = selectedDistrict
     ? `${selectedDistrict.district} \u2014 ${selectedElement.element}`
     : `National \u2014 ${selectedElement.element}`;
+  // Each national-trend point is a sum across whichever districts reported
+  // that month (rule 1), so the tooltip says how many that was. Not shown
+  // once a single district is selected, since then the line is just that
+  // district's own report, not a sum.
+  const trendTooltipNotes = selectedDistrict
+    ? undefined
+    : months.map((m) => {
+        const total = nationalTotal(snapshot.fact_monthly, elementId, m, totalDistricts);
+        return total.reportingCount > 0 ? `${total.reportingCount} of ${total.totalDistricts} districts reported` : null;
+      });
 
   // --- Standing panel of every above-expected-range alert, independent of the month filter ---
 
@@ -146,24 +156,24 @@ export default async function OverviewPage(props: PageProps<"/">) {
           className="grid grid-cols-2 gap-4 lg:grid-cols-4"
         >
           <StatTile
-            label="RDT positive cases"
+            label="National RDT positive cases"
             value={formatNumber(positiveNow.total)}
             delta={positiveDelta}
             footnote={`${positiveNow.reportingCount} of ${positiveNow.totalDistricts} districts reported`}
           />
           <StatTile
-            label="RDT positivity rate"
+            label="National RDT positivity rate"
             value={positivityNow.rate === null ? "\u2014" : formatPercent(positivityNow.rate)}
             delta={positivityDelta}
             footnote={`${positivityNow.districtsUsed} districts reported both positive and negative`}
           />
           <StatTile
-            label="Districts reporting"
+            label="National districts reporting"
             value={`${positiveNow.reportingCount} of ${positiveNow.totalDistricts}`}
             delta={reportingDelta}
           />
           <StatTile
-            label="Above expected range"
+            label="National above expected range"
             value={`${aboveExpectedNowCount} of ${totalDistricts}`}
             delta={aboveExpectedDelta}
             footnote="Rapid diagnostic test for Malaria positive"
@@ -189,6 +199,7 @@ export default async function OverviewPage(props: PageProps<"/">) {
               months={months}
               series={[{ name: selectedElement.element, values: trendSeries, unit: "cases", color: "accent", area: true }]}
               title={trendTitle}
+              tooltipNotes={trendTooltipNotes}
             />
           </section>
 

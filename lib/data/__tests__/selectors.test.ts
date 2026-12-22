@@ -5,6 +5,7 @@ import {
   compareMonthTotals,
   compareMonths,
   districtThresholdSeries,
+  elementMonths,
   findDistrictByName,
   findElementByName,
   formatMonthLabel,
@@ -184,6 +185,17 @@ describe("allMonths", () => {
   });
 });
 
+describe("elementMonths", () => {
+  it("only counts months where that element has a fact row, not every month in the snapshot", () => {
+    const rows: FactRow[] = [
+      { element_id: "e1", district_id: "d1", month: "2024-12-01", value: 1, is_reported: true },
+      { element_id: "e2", district_id: "d1", month: "2025-01-01", value: 1, is_reported: true },
+      { element_id: "e2", district_id: "d2", month: "2025-02-01", value: 1, is_reported: true },
+    ];
+    expect(elementMonths(rows, "e2")).toEqual(["2025-01-01", "2025-02-01"]);
+  });
+});
+
 describe("nationalRdtPositivityRate", () => {
   it("aggregates positive and negative across districts before dividing", () => {
     const rows: FactRow[] = [
@@ -243,6 +255,14 @@ describe("districtThresholdSeries / alertMonthsForDistrict", () => {
 
   it("returns a null threshold for months without an alert row for that district", () => {
     expect(districtThresholdSeries(alerts, "d1", months)).toEqual([3, 3, null]);
+  });
+
+  it("returns a null threshold for a month with 'not enough history', even if one was computed", () => {
+    const withUnreliable: AlertRow[] = [
+      ...alerts,
+      { element_id: "e", district_id: "d3", month: "2025-01-01", value: 5, n_prior: 2, mean_prior: 1, sd_prior: 1, threshold: 3, status: "not enough history" },
+    ];
+    expect(districtThresholdSeries(withUnreliable, "d3", ["2025-01-01"])).toEqual([null]);
   });
 
   it("only includes months where that district's status is alert", () => {

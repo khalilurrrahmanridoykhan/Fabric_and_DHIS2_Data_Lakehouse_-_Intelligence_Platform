@@ -290,29 +290,36 @@ export default function DistrictMap({
         </span>
       </div>
 
-      <table className={status === "error" ? "mt-3 w-full text-sm" : "sr-only-table"}>
-        <caption className="sr-only-table">District values for the selected element and month</caption>
-        <thead>
-          <tr>
-            <th className="text-left font-medium text-text-secondary" scope="col">
-              District
-            </th>
-            <th className="text-right font-medium text-text-secondary" scope="col">
-              Value
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {values.map((v) => (
-            <tr key={v.districtId}>
-              <td>{v.district}</td>
-              <td className="text-right [font-variant-numeric:tabular-nums]">
-                {v.value === null ? "No report" : formatNumber(v.value)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {(() => {
+        const table = (
+          <table className={status === "error" ? "mt-3 w-full text-sm" : undefined}>
+            <caption className={status === "error" ? "sr-only-table" : undefined}>
+              District values for the selected element and month
+            </caption>
+            <thead>
+              <tr>
+                <th className="text-left font-medium text-text-secondary" scope="col">
+                  District
+                </th>
+                <th className="text-right font-medium text-text-secondary" scope="col">
+                  Value
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {values.map((v) => (
+                <tr key={v.districtId}>
+                  <td>{v.district}</td>
+                  <td className="text-right [font-variant-numeric:tabular-nums]">
+                    {v.value === null ? "No report" : formatNumber(v.value)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+        return status === "error" ? table : <div className="sr-only-table">{table}</div>;
+      })()}
     </div>
   );
 }

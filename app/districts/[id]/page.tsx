@@ -5,6 +5,7 @@ import {
   alertMonthsForDistrict,
   allMonths,
   districtThresholdSeries,
+  elementMonths,
   findElementByName,
   monthlySeries,
   reportedMonths,
@@ -39,7 +40,8 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
   const anc1Series = monthlySeries(snapshot.fact_monthly, ancFirst.element_id, months, district.district_id);
   const anc2Series = monthlySeries(snapshot.fact_monthly, ancSecond.element_id, months, district.district_id);
 
-  const reportingHistory = reportedMonths(snapshot.fact_monthly, rdtPositive.element_id, district.district_id, months);
+  const rdtMonths = elementMonths(snapshot.fact_monthly, rdtPositive.element_id);
+  const reportingHistory = reportedMonths(snapshot.fact_monthly, rdtPositive.element_id, district.district_id, rdtMonths);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -93,7 +95,7 @@ export default async function DistrictPage({ params }: { params: Promise<{ id: s
         </div>
 
         <section className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
-          <ReportingHistory months={months} reported={reportingHistory} headingLevel={2} />
+          <ReportingHistory months={rdtMonths} reported={reportingHistory} headingLevel={2} />
         </section>
       </main>
     </div>

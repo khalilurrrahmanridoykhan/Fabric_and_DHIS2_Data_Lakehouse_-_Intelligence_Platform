@@ -43,23 +43,25 @@ export default function ReportingHistory({
         </span>
       </div>
 
-      <table className="sr-only-table">
-        <caption className="sr-only-table">Reporting history by month</caption>
-        <thead>
-          <tr>
-            <th scope="col">Month</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {months.map((m, i) => (
-            <tr key={m}>
-              <td>{formatMonthLabel(m)}</td>
-              <td>{reported[i] ? "Reported" : "No report"}</td>
+      <div className="sr-only-table">
+        <table>
+          <caption>Reporting history by month</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {months.map((m, i) => (
+              <tr key={m}>
+                <td>{formatMonthLabel(m)}</td>
+                <td>{reported[i] ? "Reported" : "No report"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -41,12 +41,16 @@ export default function TrendChart({
   series,
   title,
   markers,
+  tooltipNotes,
   headingLevel = 3,
 }: {
   months: string[];
   series: ChartSeries[];
   title: string;
   markers?: ChartMarker[];
+  /** One extra tooltip line per month (e.g. how many districts reported), or
+   * null/undefined for a month with nothing to add. */
+  tooltipNotes?: (string | null | undefined)[];
   /** The section's place in the page's heading outline (default 3, for a chart nested under its own h2). */
   headingLevel?: 2 | 3;
 }) {
@@ -133,7 +137,11 @@ export default function TrendChart({
             const markerLine = marker
               ? `<div style="display:flex;align-items:center;gap:6px;font-weight:600;margin-top:4px"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${ALERT}"></span>${marker.label}</div>`
               : "";
-            return `${items[0].name}<br/>${rows.join("<br/>")}${markerLine}`;
+            const note = tooltipNotes?.[index];
+            const noteLine = note
+              ? `<div style="color:${colors.textSecondary};margin-top:4px">${note}</div>`
+              : "";
+            return `${items[0].name}<br/>${rows.join("<br/>")}${noteLine}${markerLine}`;
           },
         },
         series: series.map((s, seriesIndex): LineSeriesOption => {
@@ -180,7 +188,7 @@ export default function TrendChart({
       chart.dispose();
       chartRef.current = null;
     };
-  }, [months, series, markers, hasData]);
+  }, [months, series, markers, tooltipNotes, hasData]);
 
   const Heading = headingLevel === 2 ? "h2" : "h3";
 
@@ -195,33 +203,38 @@ export default function TrendChart({
           {status === "error" ? (
             <p className="mt-2 text-sm text-text-secondary">The chart isn&apos;t available in this browser. See the table below.</p>
           ) : null}
-          <table className={status === "error" ? "mt-3 w-full text-sm" : "sr-only-table"}>
-            <caption className="sr-only-table">{title}</caption>
-            <thead>
-              <tr>
-                <th className="text-left font-medium text-text-secondary" scope="col">
-                  Month
-                </th>
-                {series.map((s) => (
-                  <th key={s.name} className="text-right font-medium text-text-secondary" scope="col">
-                    {s.name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {months.map((m, i) => (
-                <tr key={m}>
-                  <td>{formatMonthLabel(m)}</td>
-                  {series.map((s) => (
-                    <td key={s.name} className="text-right [font-variant-numeric:tabular-nums]">
-                      {s.values[i] === null ? "No report" : formatNumber(s.values[i] as number)}
-                    </td>
+          {(() => {
+            const table = (
+              <table className={status === "error" ? "mt-3 w-full text-sm" : undefined}>
+                <caption className={status === "error" ? "sr-only-table" : undefined}>{title}</caption>
+                <thead>
+                  <tr>
+                    <th className="text-left font-medium text-text-secondary" scope="col">
+                      Month
+                    </th>
+                    {series.map((s) => (
+                      <th key={s.name} className="text-right font-medium text-text-secondary" scope="col">
+                        {s.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {months.map((m, i) => (
+                    <tr key={m}>
+                      <td>{formatMonthLabel(m)}</td>
+                      {series.map((s) => (
+                        <td key={s.name} className="text-right [font-variant-numeric:tabular-nums]">
+                          {s.values[i] === null ? "No report" : formatNumber(s.values[i] as number)}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            );
+            return status === "error" ? table : <div className="sr-only-table">{table}</div>;
+          })()}
         </>
       )}
     </div>

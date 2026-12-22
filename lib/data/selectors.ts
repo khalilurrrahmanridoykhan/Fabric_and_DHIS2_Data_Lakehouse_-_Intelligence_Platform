@@ -55,6 +55,14 @@ export function allMonths(rows: FactRow[]): string[] {
   return [...new Set(rows.map((r) => r.month))].sort(compareMonths);
 }
 
+/** Months where a fact row exists for this element (any district), sorted.
+ * Elements can start later than the snapshot's overall month range (rule 3),
+ * so counting "of how many months" against `allMonths` over-counts for an
+ * element that wasn't collected yet in the earliest months. */
+export function elementMonths(rows: FactRow[], elementId: string): string[] {
+  return [...new Set(rows.filter((r) => r.element_id === elementId).map((r) => r.month))].sort(compareMonths);
+}
+
 // ---------------------------------------------------------------------------
 // Elements and districts. Always look these up by exact name (section 3):
 // never hard-code a DHIS2 element id or district id.
@@ -293,10 +301,15 @@ export function alertsForDistrict(alerts: AlertRow[], districtId: string): Alert
 }
 
 /** One threshold value per month for a district, null where there isn't one
- * (no alert row that month, or not enough history yet). */
+ * (no alert row that month) or where it isn't trustworthy yet ("not enough
+ * history" means too few prior months went into computing it). */
 export function districtThresholdSeries(alerts: AlertRow[], districtId: string, months: string[]): (number | null)[] {
   const byMonth = new Map(alertsForDistrict(alerts, districtId).map((a) => [a.month, a]));
-  return months.map((month) => byMonth.get(month)?.threshold ?? null);
+  return months.map((month) => {
+    const row = byMonth.get(month);
+    if (!row || row.status === "not enough history") return null;
+    return row.threshold;
+  });
 }
 
 /** Months, among `months`, where this district was flagged "alert" (rule 8). */
