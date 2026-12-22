@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  allMonths,
   compareMonthTotals,
   compareMonths,
   findDistrictByName,
@@ -7,6 +8,8 @@ import {
   formatMonthLabel,
   isTreatmentElement,
   latestMonthForElement,
+  monthlySeries,
+  nationalRdtPositivityRate,
   nationalTotal,
   parseMonth,
   rdtPositivityRate,
@@ -164,6 +167,56 @@ describe("alert status labels (rule 8: never call it an outbreak)", () => {
       { element_id: "e", district_id: "d", month: "2026-05-01", value: 1, n_prior: 3, mean_prior: 1, sd_prior: 1, threshold: 1, status: "alert" },
     ];
     expect(sortAlertsNewestFirst(alerts).map((a) => a.month)).toEqual(["2026-05-01", "2025-01-01"]);
+  });
+});
+
+describe("allMonths", () => {
+  it("returns distinct months sorted ascending", () => {
+    const rows: FactRow[] = [
+      { element_id: "e1", district_id: "d1", month: "2025-03-01", value: 1, is_reported: true },
+      { element_id: "e1", district_id: "d1", month: "2025-01-01", value: 1, is_reported: true },
+      { element_id: "e1", district_id: "d2", month: "2025-01-01", value: 1, is_reported: true },
+    ];
+    expect(allMonths(rows)).toEqual(["2025-01-01", "2025-03-01"]);
+  });
+});
+
+describe("nationalRdtPositivityRate", () => {
+  it("aggregates positive and negative across districts before dividing", () => {
+    const rows: FactRow[] = [
+      { element_id: "pos", district_id: "d1", month: "2025-01-01", value: 30, is_reported: true },
+      { element_id: "neg", district_id: "d1", month: "2025-01-01", value: 70, is_reported: true },
+      { element_id: "pos", district_id: "d2", month: "2025-01-01", value: 10, is_reported: true },
+      { element_id: "neg", district_id: "d2", month: "2025-01-01", value: 10, is_reported: true },
+      // d3 only reported positive, so it is excluded entirely
+      { element_id: "pos", district_id: "d3", month: "2025-01-01", value: 999, is_reported: true },
+    ];
+    const result = nationalRdtPositivityRate(rows, "pos", "neg", "2025-01-01");
+    expect(result.districtsUsed).toBe(2);
+    expect(result.rate).toBeCloseTo(40 / 120);
+  });
+
+  it("returns a null rate when no district has both", () => {
+    const rows: FactRow[] = [{ element_id: "pos", district_id: "d1", month: "2025-01-01", value: 30, is_reported: true }];
+    expect(nationalRdtPositivityRate(rows, "pos", "neg", "2025-01-01").rate).toBeNull();
+  });
+});
+
+describe("monthlySeries (rule 1: a missing report is null, not zero)", () => {
+  const rows: FactRow[] = [
+    { element_id: "e1", district_id: "d1", month: "2025-01-01", value: 10, is_reported: true },
+    { element_id: "e1", district_id: "d2", month: "2025-01-01", value: 20, is_reported: true },
+    { element_id: "e1", district_id: "d1", month: "2025-02-01", value: null, is_reported: false },
+    { element_id: "e1", district_id: "d2", month: "2025-02-01", value: null, is_reported: false },
+  ];
+  const months = ["2025-01-01", "2025-02-01"];
+
+  it("sums districts nationally per month, null when none reported", () => {
+    expect(monthlySeries(rows, "e1", months)).toEqual([30, null]);
+  });
+
+  it("reads a single district's own value, null when it didn't report", () => {
+    expect(monthlySeries(rows, "e1", months, "d1")).toEqual([10, null]);
   });
 });
 

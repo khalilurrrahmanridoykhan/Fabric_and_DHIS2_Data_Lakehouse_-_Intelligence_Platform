@@ -51,6 +51,10 @@ export function latestMonthForElement(rows: FactRow[], elementId: string): strin
   return latest;
 }
 
+export function allMonths(rows: FactRow[]): string[] {
+  return [...new Set(rows.map((r) => r.month))].sort(compareMonths);
+}
+
 // ---------------------------------------------------------------------------
 // Elements and districts. Always look these up by exact name (section 3):
 // never hard-code a DHIS2 element id or district id.
@@ -197,6 +201,63 @@ export function rdtPositivityRate(
   if (denominator === 0) return null;
 
   return positive.value / denominator;
+}
+
+/**
+ * National RDT positivity rate: aggregated over districts that reported
+ * both positive and negative for the month (rule 5), not a mean of
+ * per-district rates.
+ */
+export function nationalRdtPositivityRate(
+  rows: FactRow[],
+  positiveElementId: string,
+  negativeElementId: string,
+  month: string
+): { rate: number | null; districtsUsed: number } {
+  const positiveByDistrict = new Map<string, number>();
+  const negativeByDistrict = new Map<string, number>();
+
+  for (const row of rows) {
+    if (row.month !== month || !row.is_reported || row.value === null) continue;
+    if (row.element_id === positiveElementId) positiveByDistrict.set(row.district_id, row.value);
+    else if (row.element_id === negativeElementId) negativeByDistrict.set(row.district_id, row.value);
+  }
+
+  let positiveSum = 0;
+  let negativeSum = 0;
+  let districtsUsed = 0;
+  for (const [districtId, positive] of positiveByDistrict) {
+    const negative = negativeByDistrict.get(districtId);
+    if (negative === undefined) continue;
+    positiveSum += positive;
+    negativeSum += negative;
+    districtsUsed += 1;
+  }
+
+  const denominator = positiveSum + negativeSum;
+  return { rate: denominator === 0 ? null : positiveSum / denominator, districtsUsed };
+}
+
+/**
+ * One value per month for a line chart: the district's own value when
+ * `districtId` is given, otherwise the national total. A month where the
+ * scope didn't report comes back `null` so the chart breaks the line
+ * instead of drawing a false zero (rule 1).
+ */
+export function monthlySeries(
+  rows: FactRow[],
+  elementId: string,
+  months: string[],
+  districtId?: string
+): (number | null)[] {
+  return months.map((month) => {
+    if (districtId) {
+      const row = rows.find((r) => r.element_id === elementId && r.district_id === districtId && r.month === month);
+      return row?.is_reported && row.value !== null ? row.value : null;
+    }
+    const total = nationalTotal(rows, elementId, month, 0);
+    return total.reportingCount > 0 ? total.total : null;
+  });
 }
 
 // ---------------------------------------------------------------------------

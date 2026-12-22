@@ -1,67 +1,183 @@
-import Image from "next/image";
+import { getDataSource } from "@/lib/data/source";
+import { resolveOverviewSelection } from "@/lib/url/overview-params";
+import {
+  allMonths,
+  compareMonthTotals,
+  findElementByName,
+  monthlySeries,
+  nationalRdtPositivityRate,
+  nationalTotal,
+  sortAlertsNewestFirst,
+  toPublicGeoJson,
+} from "@/lib/data/selectors";
+import { formatNumber, formatPercent } from "@/lib/format";
+import DemoNotice from "@/components/DemoNotice";
+import FilterBar from "@/components/FilterBar";
+import StatTile, { type StatDelta } from "@/components/StatTile";
+import TrendChart from "@/components/TrendChart";
+import AboveExpectedList from "@/components/AboveExpectedList";
+import DistrictMap from "@/components/DistrictMapLoader";
 
-export default function Home() {
+// The whole dashboard is driven by per-request searchParams (element/month/district
+// filters); there is nothing here that can be prerendered statically.
+export const instant = false;
+
+const RDT_NEGATIVE_NAME = "Rapid diagnostic test for Malaria negative";
+
+export default async function OverviewPage(props: PageProps<"/">) {
+  const searchParams = await props.searchParams;
+  const dataSource = await getDataSource();
+  const snapshot = await dataSource.getSnapshot();
+
+  const selection = resolveOverviewSelection(snapshot, searchParams);
+  const { elementId, month, districtId } = selection;
+
+  const months = allMonths(snapshot.fact_monthly);
+  const monthIndex = months.indexOf(month);
+  const previousMonth = monthIndex > 0 ? months[monthIndex - 1] : undefined;
+  const totalDistricts = snapshot.dim_district.length;
+
+  const rdtPositive = findElementByName(snapshot.dim_element, "Rapid diagnostic test for Malaria positive");
+  const rdtNegative = findElementByName(snapshot.dim_element, RDT_NEGATIVE_NAME);
+
+  // --- Four figures (always for the main RDT measure, national scope) ---
+
+  const positiveNow = nationalTotal(snapshot.fact_monthly, rdtPositive.element_id, month, totalDistricts);
+  const positiveComparison = previousMonth
+    ? compareMonthTotals(snapshot.fact_monthly, rdtPositive.element_id, month, previousMonth)
+    : undefined;
+  const positiveDelta: StatDelta | undefined =
+    positiveComparison && positiveComparison.change !== null
+      ? {
+          kind: "number",
+          change: positiveComparison.change,
+          favorable: "down",
+          note: positiveComparison.isPartial ? "comparable districts only" : undefined,
+        }
+      : undefined;
+
+  const positivityNow = nationalRdtPositivityRate(snapshot.fact_monthly, rdtPositive.element_id, rdtNegative.element_id, month);
+  const positivityPrev = previousMonth
+    ? nationalRdtPositivityRate(snapshot.fact_monthly, rdtPositive.element_id, rdtNegative.element_id, previousMonth)
+    : undefined;
+  const positivityDelta: StatDelta | undefined =
+    positivityNow.rate !== null && positivityPrev?.rate != null
+      ? {
+          kind: "percentPoints",
+          change: positivityNow.rate - positivityPrev.rate,
+          favorable: "down",
+          note: positivityNow.districtsUsed !== positivityPrev.districtsUsed ? "comparable districts only" : undefined,
+        }
+      : undefined;
+
+  const reportingDelta: StatDelta | undefined =
+    previousMonth !== undefined
+      ? {
+          kind: "number",
+          change:
+            positiveNow.reportingCount -
+            nationalTotal(snapshot.fact_monthly, rdtPositive.element_id, previousMonth, totalDistricts).reportingCount,
+          favorable: "up",
+        }
+      : undefined;
+
+  const alertsForMonth = (m: string) => snapshot.alerts.filter((a) => a.month === m && a.status === "alert").length;
+  const aboveExpectedNowCount = alertsForMonth(month);
+  const aboveExpectedDelta: StatDelta | undefined =
+    previousMonth !== undefined
+      ? { kind: "number", change: aboveExpectedNowCount - alertsForMonth(previousMonth), favorable: "down" }
+      : undefined;
+
+  // --- Map + trend, driven by the chosen element/month/district ---
+
+  const selectedElement = snapshot.dim_element.find((e) => e.element_id === elementId)!;
+  const selectedDistrict = districtId ? snapshot.dim_district.find((d) => d.district_id === districtId) : undefined;
+
+  const mapValues = snapshot.dim_district.map((d) => {
+    const row = snapshot.fact_monthly.find(
+      (r) => r.element_id === elementId && r.district_id === d.district_id && r.month === month
+    );
+    return { districtId: d.district_id, district: d.district, value: row?.is_reported ? row.value : null };
+  });
+
+  const trendSeries = monthlySeries(snapshot.fact_monthly, elementId, months, districtId);
+  const trendTitle = selectedDistrict
+    ? `${selectedDistrict.district} \u2014 ${selectedElement.element}`
+    : `National \u2014 ${selectedElement.element}`;
+
+  // --- Standing panel of every above-expected-range alert, independent of the month filter ---
+
+  const aboveExpectedEntries = sortAlertsNewestFirst(snapshot.alerts.filter((a) => a.status === "alert")).map((a) => ({
+    district: snapshot.dim_district.find((d) => d.district_id === a.district_id)?.district ?? a.district_id,
+    month: a.month,
+    value: a.value as number,
+    threshold: a.threshold as number,
+  }));
+
+  const elementOptions = snapshot.dim_element.map((e) => ({ id: e.element_id, label: e.element, category: e.category }));
+  const districtOptions = snapshot.dim_district
+    .map((d) => ({ id: d.district_id, label: d.district }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="flex flex-1 flex-col">
+      <DemoNotice exportedAt={snapshot.meta.exported_at} />
+
+      <header className="border-b bg-surface px-4 py-4 sm:px-6" style={{ borderColor: "var(--color-border)" }}>
+        <h1 className="text-xl font-semibold text-text-primary">Sierra Leone malaria dashboard</h1>
+        <p className="text-sm text-text-secondary">Overview</p>
+      </header>
+
+      <FilterBar
+        elements={elementOptions}
+        months={months}
+        districts={districtOptions}
+        selection={{ elementId, month, districtId }}
+      />
+
+      <main className="flex-1 space-y-6 px-4 py-6 sm:px-6">
+        <section
+          aria-label="Key figures"
+          className="grid grid-cols-2 gap-4 lg:grid-cols-4"
+        >
+          <StatTile
+            label="RDT positive cases"
+            value={formatNumber(positiveNow.total)}
+            delta={positiveDelta}
+            footnote={`${positiveNow.reportingCount} of ${positiveNow.totalDistricts} districts reported`}
+          />
+          <StatTile
+            label="RDT positivity rate"
+            value={positivityNow.rate === null ? "\u2014" : formatPercent(positivityNow.rate)}
+            delta={positivityDelta}
+            footnote={`${positivityNow.districtsUsed} districts reported both positive and negative`}
+          />
+          <StatTile
+            label="Districts reporting"
+            value={`${positiveNow.reportingCount} of ${positiveNow.totalDistricts}`}
+            delta={reportingDelta}
+          />
+          <StatTile
+            label="Above expected range"
+            value={`${aboveExpectedNowCount} of ${totalDistricts}`}
+            delta={aboveExpectedDelta}
+            footnote="Rapid diagnostic test for Malaria positive"
+          />
+        </section>
+
+        <section aria-label="District map and selection" className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+          <h2 className="mb-2 text-sm font-medium text-text-secondary">{`${selectedElement.element} by district`}</h2>
+          <DistrictMap geo={toPublicGeoJson(snapshot.geo)} values={mapValues} selectedDistrictId={districtId} unit="cases" />
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+            <TrendChart months={months} values={trendSeries} unit="cases" title={trendTitle} />
+          </section>
+
+          <section className="rounded-lg border bg-surface p-4" style={{ borderColor: "var(--color-border)" }}>
+            <AboveExpectedList entries={aboveExpectedEntries} />
+          </section>
         </div>
       </main>
     </div>
