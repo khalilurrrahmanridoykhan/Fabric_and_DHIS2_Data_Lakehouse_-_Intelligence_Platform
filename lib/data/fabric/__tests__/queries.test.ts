@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fabricRequest, fetchAllPages } from "@/lib/data/fabric/queries";
+import { fabricRequest, fetchAllFacts, fetchAllPages } from "@/lib/data/fabric/queries";
 
 describe("fetchAllPages", () => {
   it("pages over two pages until hasNextPage is false", async () => {
@@ -62,5 +62,21 @@ describe("fabricRequest", () => {
     const data = await fabricRequest<{ ok: boolean }>("query {}", undefined, baseOpts);
     expect(data).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends after:null (not a missing key) on the first page of a paged query", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { fact_monthlies: { items: [], hasNextPage: false, endCursor: null } } }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await fetchAllFacts(baseOpts);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [, init] = fetchMock.mock.calls[0] as [string, { body: string }];
+    const body = JSON.parse(init.body);
+    expect(body.variables).toEqual({ after: null });
+    expect(JSON.stringify(body.variables)).toContain('"after":null');
   });
 });

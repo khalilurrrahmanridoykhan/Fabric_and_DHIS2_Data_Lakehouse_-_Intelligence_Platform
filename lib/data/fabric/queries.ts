@@ -156,14 +156,25 @@ export async function fetchAllPages<TItem>(
 
 export async function fetchAllFacts(opts: FabricRequestOptions): Promise<RawFactRow[]> {
   return fetchAllPages("Facts", async (after) => {
-    const data = await fabricRequest<{ fact_monthlies: Page<RawFactRow> }>(FACTS_QUERY, { after }, opts);
+    // Fabric rejects a declared query variable that's missing from
+    // "variables" entirely - JSON.stringify drops an `undefined` value, so
+    // the first page must send `after: null`, not `after: undefined`.
+    const data = await fabricRequest<{ fact_monthlies: Page<RawFactRow> }>(
+      FACTS_QUERY,
+      { after: after ?? null },
+      opts
+    );
     return data.fact_monthlies;
   });
 }
 
 export async function fetchAllAlerts(opts: FabricRequestOptions): Promise<RawAlertRow[]> {
   return fetchAllPages("Alerts", async (after) => {
-    const data = await fabricRequest<{ alerts: Page<RawAlertRow> }>(ALERTS_QUERY, { after }, opts);
+    const data = await fabricRequest<{ alerts: Page<RawAlertRow> }>(
+      ALERTS_QUERY,
+      { after: after ?? null },
+      opts
+    );
     return data.alerts;
   });
 }
