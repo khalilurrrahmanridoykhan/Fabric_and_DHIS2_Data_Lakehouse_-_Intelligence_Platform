@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import SiteNav from "@/components/SiteNav";
-import DemoNotice from "@/components/DemoNotice";
+import FabricConnectedNotice from "@/components/FabricConnectedNotice";
 import FabricFallbackNotice from "@/components/FabricFallbackNotice";
-import { getDataSource } from "@/lib/data/source";
+import { getDataSource, getDataSourceMode } from "@/lib/data/source";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,11 +23,13 @@ export const instant = false;
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const dataSource = await getDataSource();
   const { snapshot, fellBackToSnapshot } = await dataSource.getSnapshot();
+  const mode = getDataSourceMode();
+  const liveFabric = mode === "fabric" && !fellBackToSnapshot;
 
   return (
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <DemoNotice />
+        {liveFabric ? <FabricConnectedNotice /> : null}
         {fellBackToSnapshot ? <FabricFallbackNotice exportedAt={snapshot.meta.exported_at} /> : null}
         <SiteNav />
         {children}
