@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { snapshotSchema } from "./schema";
-import type { DataSource } from "./source";
+import type { DataSource, SnapshotResult } from "./source";
 import type { Snapshot } from "./types";
 
 const SNAPSHOT_PATH = path.join(process.cwd(), "data", "snapshot.json");
@@ -39,7 +39,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
 }
 
 export class SnapshotDataSource implements DataSource {
-  async getSnapshot(): Promise<Snapshot> {
-    return loadSnapshot();
+  async getSnapshot(): Promise<SnapshotResult> {
+    return { snapshot: await loadSnapshot(), fellBackToSnapshot: false };
   }
 }

@@ -18,7 +18,7 @@ export const instant = false;
 export default async function DistrictPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const dataSource = await getDataSource();
-  const snapshot = await dataSource.getSnapshot();
+  const { snapshot } = await dataSource.getSnapshot();
 
   const district = snapshot.dim_district.find((d) => d.district_id === id);
   if (!district) notFound();

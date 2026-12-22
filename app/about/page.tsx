@@ -31,8 +31,16 @@ const LIMITS = [
 
 export default async function AboutPage() {
   const dataSource = await getDataSource();
-  const snapshot = await dataSource.getSnapshot();
+  const { snapshot, fellBackToSnapshot } = await dataSource.getSnapshot();
   const mode = getDataSourceMode();
+
+  const liveFabric = mode === "fabric" && !fellBackToSnapshot;
+  const modeLabel = fellBackToSnapshot
+    ? "Snapshot file (fallback \u2014 Fabric unavailable)"
+    : mode === "fabric"
+      ? "Fabric GraphQL (refreshed daily)"
+      : "Snapshot file";
+  const exportedAtLabel = liveFabric ? "Loaded from Fabric" : fellBackToSnapshot ? "Showing saved data from" : "Last export";
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
@@ -111,18 +119,24 @@ export default async function AboutPage() {
 
       <section className="mt-10">
         <h2 className="mb-5 text-xs font-semibold uppercase tracking-wide text-text-secondary">Data source</h2>
+        <p className="mb-4 max-w-3xl text-sm text-text-secondary">
+          In Fabric mode this dashboard reads from the <code>gql_health</code> GraphQL API, refreshed daily, and
+          keeps that result cached for an hour between fetches. If Fabric can&apos;t be reached, the
+          dashboard falls back to the saved snapshot file and says so, both here and in a notice on every page
+          &mdash; it never shows a broken page, and it never fails silently.
+        </p>
         <div className="rounded-xl border bg-surface p-5 shadow-sm" style={{ borderColor: "var(--color-border)" }}>
           <dl className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
             <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
               <dt className="text-text-secondary">Mode</dt>
-              <dd className="font-medium text-text-primary">{mode === "snapshot" ? "Snapshot file" : "Live Fabric GraphQL"}</dd>
+              <dd className="font-medium text-text-primary">{modeLabel}</dd>
             </div>
             <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
               <dt className="text-text-secondary">Source</dt>
               <dd className="font-medium text-text-primary">{snapshot.meta.source}</dd>
             </div>
             <div className="flex justify-between gap-4 border-b pb-3 sm:border-b-0 sm:pb-0" style={{ borderColor: "var(--color-border)" }}>
-              <dt className="text-text-secondary">Last export</dt>
+              <dt className="text-text-secondary">{exportedAtLabel}</dt>
               <dd className="font-medium text-text-primary">{formatExportedAt(snapshot.meta.exported_at)}</dd>
             </div>
             <div className="flex justify-between gap-4">

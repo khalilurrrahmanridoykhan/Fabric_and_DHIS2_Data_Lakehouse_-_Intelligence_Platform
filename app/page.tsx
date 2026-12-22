@@ -27,7 +27,7 @@ const RDT_NEGATIVE_NAME = "Rapid diagnostic test for Malaria negative";
 export default async function OverviewPage(props: PageProps<"/">) {
   const searchParams = await props.searchParams;
   const dataSource = await getDataSource();
-  const snapshot = await dataSource.getSnapshot();
+  const { snapshot } = await dataSource.getSnapshot();
 
   const selection = resolveOverviewSelection(snapshot, searchParams);
   const { elementId, month, districtId } = selection;

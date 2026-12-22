@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "check:fabric": "node --env-file-if-exists=.env.local node_modules/vitest/vitest.mjs run --config vitest.fabric-check.config.mts --reporter=verbose",
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/copy-maplibre-worker.mjs"

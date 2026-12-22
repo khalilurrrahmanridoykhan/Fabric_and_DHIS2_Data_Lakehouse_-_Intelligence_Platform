@@ -7,7 +7,7 @@ export const instant = false;
 
 export default async function AlertsPage() {
   const dataSource = await getDataSource();
-  const snapshot = await dataSource.getSnapshot();
+  const { snapshot } = await dataSource.getSnapshot();
 
   const districtById = new Map(snapshot.dim_district.map((d) => [d.district_id, d.district]));
   const rows: EnrichedAlertRow[] = sortAlertsNewestFirst(snapshot.alerts).map((a) => ({
