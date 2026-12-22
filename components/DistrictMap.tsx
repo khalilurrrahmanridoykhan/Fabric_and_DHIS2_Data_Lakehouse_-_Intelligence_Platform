@@ -10,6 +10,12 @@ import { formatNumber } from "@/lib/format";
 import { NO_DATA, SEQUENTIAL_BLUE } from "@/lib/viz/palette";
 import { watchThemeColors } from "@/lib/viz/theme-colors";
 
+// Turbopack can't statically resolve the worker URL maplibre-gl builds
+// internally, so the inline worker 404s and the map never paints unless we
+// point it at the prebuilt bundle served from public/ (see
+// scripts/copy-maplibre-worker.mjs). Must run before any Map is constructed.
+maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
 export type DistrictValue = { districtId: string; district: string; value: number | null };
 
 const SOURCE_ID = "districts";

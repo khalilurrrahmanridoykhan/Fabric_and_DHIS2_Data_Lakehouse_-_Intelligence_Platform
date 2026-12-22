@@ -32,15 +32,16 @@ export default function FilterBar({
   const ancElements = elements.filter((e) => e.category === "ANC");
   const monthsNewestFirst = [...months].reverse();
 
-  const selectClass = "rounded border bg-surface px-2 py-1.5 text-sm text-text-primary";
+  const selectClass = "w-full min-w-0 rounded border bg-surface px-2 py-1.5 text-sm text-text-primary";
   const selectStyle = { borderColor: "var(--color-border)" };
+  const labelClass = "flex min-w-0 flex-1 flex-col basis-full sm:basis-48";
 
   return (
     <div
       className="flex flex-wrap items-end gap-4 border-b bg-page px-4 py-3 sm:px-6"
       style={{ borderColor: "var(--color-border)" }}
     >
-      <label className="flex flex-col">
+      <label className={labelClass}>
         <span className="mb-1 text-sm text-text-secondary">Element</span>
         <select
           className={selectClass}
@@ -65,7 +66,7 @@ export default function FilterBar({
         </select>
       </label>
 
-      <label className="flex flex-col">
+      <label className={labelClass}>
         <span className="mb-1 text-sm text-text-secondary">Month</span>
         <select
           className={selectClass}
@@ -81,7 +82,7 @@ export default function FilterBar({
         </select>
       </label>
 
-      <label className="flex flex-col">
+      <label className={labelClass}>
         <span className="mb-1 text-sm text-text-secondary">District</span>
         <select
           className={selectClass}
